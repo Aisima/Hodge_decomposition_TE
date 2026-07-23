@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the accompanying manuscript."
+title: "Detecting the Information Flow in Proteins by Hodge Decomposition"
+abstract: >-
+  MATLAB code for decomposing the net transfer entropy flux of a dynamic
+  Gaussian Network Model into gradient (source-to-sink hierarchy), curl
+  (local 3-clique circulation) and harmonic (topological cavity
+  circulation) components using combinatorial Hodge theory.
+authors:
+  - family-names: Hacisuleyman
+    given-names: Aysima
+keywords:
+  - Hodge decomposition
+  - transfer entropy
+  - Gaussian network model
+  - allostery
+  - KRAS
+license: MIT
