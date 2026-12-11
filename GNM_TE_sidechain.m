@@ -22,13 +22,31 @@
 %clear all
 %close all
 % %tic
-diary 6MNX.txt
+diary 8EBZ.txt
 
-STR = getpdb(['6MNX']);
+STR = getpdb(['8EBZ']);
 mdl = 1;
-% Change models if you have an NMR structure
+
+% --- include modified amino-acid residues (stored as HETATM) as nodes -----
+%  getpdb/pdbread put modified residues in HeterogenAtom, not Atom, so they
+%  are otherwise dropped. e.g. CSO (S-hydroxycysteine, oxidised Cys51) in 8EBZ.
+modAA = {'CSO','MSE','SEP','TPO','PTR','CME','OCS','CSD','KCX','MLY','M3L','HIC','CAS','CGU'};
+if isfield(STR.Model(mdl),'HeterogenAtom') && ~isempty(STR.Model(mdl).HeterogenAtom)
+    het  = STR.Model(mdl).HeterogenAtom;
+    keep = ismember({het.resName}, modAA);
+    if any(keep)
+        STR.Model(mdl).Atom = [STR.Model(mdl).Atom, het(keep)];
+        % re-sort atoms into residue order (stable within each residue); chain A only
+        A = STR.Model(mdl).Atom;
+        [~,ord] = sortrows([[A.resSeq].', (1:numel(A)).'], [1 2]);
+        STR.Model(mdl).Atom = A(ord);
+    end
+end
+
+% -------------------------------------------------------------------------% Change models if you have an NMR structure
 %STR = pdbread('/Users/achatzis/Desktop/scripts/chat_vps45_stx16.pdb');
-atomid1=find(strcmp({STR.Model(mdl).Atom.AtomName},'CA') & strcmp({STR.Model(mdl).Atom.chainID},'A'));
+%atomid1=find(strcmp({STR.Model(mdl).Atom.AtomName},'CA') & strcmp({STR.Model(mdl).Atom.chainID},'A'));
+atomid1=find(strcmp({STR.Model(mdl).Atom.AtomName},'CA') & strcmp({STR.Model(mdl).Atom.chainID},'A') & ismember({STR.Model(mdl).Atom.altLoc}, {'',' ','A'}));
 
 atomid = [atomid1];
 
@@ -71,13 +89,15 @@ atoms   = STR.Model(mdl).Atom;
 aName   = {atoms.AtomName};
 aChain  = {atoms.chainID};
 aResSeq = [atoms.resSeq];
+aAltLoc = {atoms.altLoc};
 aX = [atoms.X];  aY = [atoms.Y];  aZ = [atoms.Z];
 backbone = {'N','CA','C','O','OXT'};
 
 Xsc = zeros(atomno,1);  Ysc = zeros(atomno,1);  Zsc = zeros(atomno,1);
 for a = 1:atomno
     ca  = atomid(a);
-    sel = strcmp(aChain, aChain{ca}) & (aResSeq == aResSeq(ca));   % all atoms of this residue
+    %sel = strcmp(aChain, aChain{ca}) & (aResSeq == aResSeq(ca));   % all atoms of this residue
+    sel = strcmp(aChain, aChain{ca}) & (aResSeq == aResSeq(ca)) & ismember(aAltLoc, {'',' ','A'});   % one conformation per residue
     nm  = aName(sel);
     rx  = aX(sel);  ry = aY(sel);  rz = aZ(sel);
 
