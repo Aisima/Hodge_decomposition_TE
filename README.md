@@ -43,7 +43,7 @@ src/
 The two scripts run in sequence and communicate through the MATLAB workspace.
 
 **Stage 1 — build the model and the TE flux.** Open
-`src/GNM_TE_sidechain.m`, set the PDB identifier near the top
+`GNM_TE_sidechain.m`, set the PDB identifier near the top
 (the line `STR = getpdb(['6MNX']);` — replace `6MNX` with your structure, or
 switch to `pdbread` for a local file), then run it. This constructs the
 side-chain-centroid contact graph (default cutoff **7.5 Å**), builds the GNM
@@ -75,13 +75,7 @@ column.
 
 ## Notes on graph construction
 
-The GNM dynamics and all 3D coordinates use Cα positions. Only the *contact
-graph* is rebuilt on side-chain centroids: each residue node is the mean
-coordinate of its side-chain heavy atoms, with a virtual Cβ for glycine and Cα
-fallback where no side-chain density is available. Because centroids of
-contacting residues sit closer than their Cα atoms, the contact cutoff (7.5 Å)
-is shorter than a typical ~8 Å Cα cutoff. Retune `sc_cutoff` if the reported
-mean contact number drifts far from your Cα-graph reference.
+The contact graph and the GNM dynamics are built on side-chain centroids: each residue node is the mean coordinate of its side-chain heavy atoms, with a virtual Cβ for glycine and a Cα fallback where no side-chain density is available. Contacts use a 7.5 Å cutoff on these centroids, and the resulting Kirchhoff matrix defines the GNM — so the mode spectrum and the transfer-entropy flux all derive from the side-chain-centroid network. The only quantities that remain Cα-based are the stored 3D node coordinates (X, Y, Z), used downstream for geometric placement, visualization, and region assignment. Because centroids of contacting residues sit closer than their Cα atoms, the 7.5 Å cutoff is shorter than a typical ~8 Å Cα cutoff; retune sc_cutoff if the reported mean contact number drifts far from a Cα-graph reference.
 
 ## License
 
