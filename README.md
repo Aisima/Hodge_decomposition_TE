@@ -25,7 +25,6 @@ potential is strongly anti-correlated with each residue's net outgoing TE.
 ## Repository layout
 
 ```
-src/
   GNM_TE_sidechain.m       Stage 1: dGNM + transfer entropy on a
                            side-chain-centroid contact graph
   hodge_decomposition.m    Stage 2: Hodge decomposition of the TE flux
